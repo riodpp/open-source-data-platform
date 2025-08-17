@@ -1,0 +1,54 @@
+CREATE TABLE `categories`
+(
+    `id` varchar(5) NOT NULL COMMENT "city ID",
+    `category_id` int(3) NOT NULL COMMENT "Category ID per region",
+    `region` varchar(2) NOT NULL COMMENT "Region ID",
+    `category_title` varchar(256) NULL COMMENT "Category Title"
+)
+ENGINE=OLAP
+PRIMARY KEY(`id`)
+DISTRIBUTED BY HASH(`id`);
+
+CREATE TABLE `videos`
+(
+    `video_id` varchar(12) NOT NULL COMMENT "Video ID",
+    `region` varchar(2) NULL COMMENT "Region ID",
+    `trending_date` varchar(8) NOT NULL COMMENT "Trending date",
+    `title` varchar(1024) NOT NULL COMMENT "Video title",
+    `channel_title` varchar(256) NULL COMMENT "Channel title",
+    `category_id` int(5) NOT NULL COMMENT "Category ID",
+    `publish_time` varchar(16) NULL COMMENT "Publish time",
+    `tags` varchar(2048) NULL COMMENT "Tags",
+    `views` int(20) NULL COMMENT "View count",
+    `likes` int(20) NULL COMMENT "Like count",
+    `dislikes` int(20) NULL COMMENT "Dislike count",
+    `comment_count` int(20) NULL COMMENT "Comment count",
+    `thumbnail_link` varchar(2048) NULL COMMENT "Thumbnail link",
+    `comments_disabled` boolean NULL COMMENT "Comments disabled",
+    `ratings_disabled` boolean NULL COMMENT "Ratings disabled",
+    `video_error_or_removed` boolean NULL COMMENT "Video error or removed"
+)
+ENGINE=OLAP
+PRIMARY KEY(`video_id`)
+DISTRIBUTED BY HASH(`video_id`);
+
+curl -v --location-trusted -u root -H "strict_mode: true" \
+    -H "Expect:100-continue" \
+    -H "format: json" -H "jsonpaths: [\"$.id\", \"$.region\", \"$.title\"]" \
+    -H "columns: category_id,region,category_title, id = concat(region,category_id)" \
+    -T flattened_categories.json -XPUT \
+    http://localhost:8030/api/youtube_db/categories/_stream_load
+
+curl --location-trusted -u root \
+    -H "Expect:100-continue" \
+    -H "column_separator:," \
+    -H "enclose: \"" \
+    -H "skip_header:1" \
+    -H "columns: video_id, trending_date, title, channel_title, category_id, publish_time, tags, views, likes, dislikes, comment_count, thumbnail_link, comments_disabled, ratings_disabled, video_error_or_removed, region" \
+    -T unified_videos.csv -XPUT \
+    http://localhost:8030/api/youtube_db/videos/_stream_load
+
+
+Row: 0dBIkQ4Mz1M,17.14.11,"PLUSH - Bad Unboxing Fan Mail","iDubbbzTV",23,2017-11-13T17:00:00.000Z,"plush"|"bad unboxing"|"unboxing"|"fan mail"|"idubbbztv"|"idubbbztv2"|"things"|"best"|"packages"|"plushies"|"chontent chop",1014651,127794,1688,13030,https://i.ytimg.com/vi/0dBIkQ4Mz1M/default.jpg,False,False,False,"STill got a lot of packages. Probably will last for another year. On a side note, more 2nd channel vids soon. editing with premiere from now on, gon' be a tedious transition, but i think it's for the best. \n\n__\n\nSUBSCRIBE ► http://www.youtube.com/subscription_center?add_user=iDubbbztv\n\nMain Channel ► https://www.youtube.com/user/iDubbbzTV\nSecond Channel ► https://www.youtube.com/channel/UC-tsNNJ3yIW98MtPH6PWFAQ\nGaming Channel ► https://www.youtube.com/channel/UCVhfFXNY0z3-mbrTh1OYRXA\n\nWebsite ► http://www.idubbbz.com/\n\nInstagram ► https://instagram.com/idubbbz/\nTwitter ► https://twitter.com/Idubbbz\nFacebook ► http://www.facebook.com/IDubbbz\nTwitch ► http://www.twitch.tv/idubbbz\n_"
+
+n1WpP7iowLc,17.14.11,"Eminem - Walk On Water (Audio) ft. Beyoncé","EminemVEVO",10,2017-11-10T17:00:03.000Z,"Eminem"|"Walk"|"On"|"Water"|"Aftermath/Shady/Interscope"|"Rap",17158579,787425,43420,125882,https://i.ytimg.com/vi/n1WpP7iowLc/default.jpg,False,False,False,"Eminem's new track Walk on Water ft. Beyoncé is available everywhere: http://shady.sr/WOWEminem \nPlaylist Best of Eminem: https://goo.gl/AquNpo\nSubscribe for more: https://goo.gl/DxCrDV\n\nFor more visit: \nhttp://eminem.com\nhttp://facebook.com/eminem\nhttp://twitter.com/eminem\nhttp://instagram.com/eminem\nhttp://eminem.tumblr.com\nhttp://shadyrecords.com\nhttp://facebook.com/shadyrecords\nhttp://twitter.com/shadyrecords\nhttp://instagram.com/shadyrecords\nhttp://trustshady.tumblr.com\n\nMusic video by Eminem performing Walk On Water. (C) 2017 Aftermath Records\nhttp://vevo.ly/gA7xKt"

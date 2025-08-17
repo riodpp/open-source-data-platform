@@ -1,0 +1,5 @@
+minio/data/*
+starrocks/fe-log/*
+starrocks/fe-meta/*
+.venv
+.DS_Store
